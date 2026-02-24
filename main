@@ -1,0 +1,126 @@
+#include <LiquidCrystal_I2C.h>  // <--- ACUM ESTE INCLUSĂ BILIOTECA CORECTĂ
+
+LiquidCrystal_I2C lcd(0x27, 16, 2);
+int i = 0, j = 0;
+int s1=10,s2=10;
+int pinButon1 = 6;
+int pinButon2 = 7;
+byte simbolCupa[8] = {
+  B00100,  // R0
+  B01110,  // R1
+  B11111,  // R2
+  B01110,  // R3
+  B00100,  // R4
+  B00000,  // R5
+  B00000,  // R6
+  B00000
+};
+int buton_status = 0;
+void setup() {
+  lcd.createChar(0, simbolCupa);
+  lcd.init();       // Funcție specifică I2C
+  lcd.backlight();  // Funcție specifică I2C
+  lcd.setCursor(0, 0);
+  lcd.print("Jucator 1:");
+  lcd.setCursor(0, 1);
+  lcd.print("Jucator 2:");
+  pinMode(pinButon1, INPUT);
+  Serial.begin(9600);
+  pinMode(pinButon2, INPUT);
+}
+int min = 1, max = 6, ok = 0, ok2 = 0,ok3=0,ok4=0 ,x, y, x1, y1;
+void loop() {
+
+  if (ok == 0) {
+    lcd.setCursor(10, 0);
+    x = random(min, max);
+    lcd.print(x);
+  }
+  if (ok3 == 0)
+  {
+    lcd.setCursor(13, 0);
+    x1 = random(min, max);
+    lcd.print(x1);
+  }
+  if (ok2 == 0) {
+    lcd.setCursor(10, 1);
+    y = random(min, max);
+    lcd.print(y);
+  }
+  if (ok4 == 0)
+  {
+    lcd.setCursor(13, 1);
+    y1 = random(min, max);
+    lcd.print(y1);
+  }
+   if (digitalRead(pinButon1) == 0 && ok==1)
+    ok3 = 1;
+  if (digitalRead(pinButon1) == 0)
+    ok = 1,delay(500);
+   if (digitalRead(pinButon2) == 0 && ok2==1)
+    ok4 = 1;
+  if (digitalRead(pinButon2) == 0)
+    ok2 = 1,delay(500);
+  if (ok3 == 1 && ok4 == 1) {
+    // SECVENȚA DE FINAL ȘI CARACTER SPECIAL
+    delay(1500);
+    lcd.clear();
+    lcd.setCursor(0, 0);
+    lcd.write((byte)0);  // Afișează simbolul CUPĂ (adresa 0)
+    lcd.print(" JOC TERMINAT ");
+    lcd.write((byte)0);  // Afișează simbolul CUPĂ
+    lcd.setCursor(0, 1);
+    delay(1000);
+    lcd.clear();
+    if (x + x1 > y + y1) {
+      lcd.print("   Jucatorul 1   ");
+      lcd.setCursor(0, 1);
+      lcd.print(" a castigat:");
+        lcd.print(x+x1);
+        lcd.print(":");
+        lcd.print(y+y1);
+        s1++;
+        s2--;
+    }
+    if (x + x1 < y + y1) {
+      lcd.print("   Jucatorul 2   ");
+      lcd.setCursor(0, 1);
+      lcd.print("a castigat:");
+        lcd.print(x+x1);
+        lcd.print(":");
+        lcd.print(y+y1);
+        s1--;
+        s2++;
+    }
+    if (x + x1 == y + y1){
+      lcd.print("Egalitate:");
+      lcd.print(x+x1);
+      lcd.print(":");
+      lcd.print(y+y1);
+    }
+    delay(1500);
+    lcd.clear();
+      lcd.print("Jucator 1:");
+      lcd.print(s1);
+      lcd.print("lei");
+      lcd.setCursor(0,1);
+      lcd.print("Jucator 2:");
+      lcd.print(s2);
+      lcd.print("lei");
+
+    delay(1500);
+    lcd.clear();
+    lcd.setCursor(0, 0);
+    lcd.print("Jucator 1:");
+    lcd.setCursor(0, 1);
+    lcd.print("Jucator 2:");
+
+    ok=0;
+    ok2=0;
+    ok3=0;
+    ok4=0;
+  }
+
+  // Serial.println(digitalRead(6));
+  Serial.println(digitalRead(7));
+}
